@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tamil Nadu Village Geo & Weather</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f0f4f8;min-height:100vh;color:#1a202c}
+.header{background:linear-gradient(135deg,#1a365d,#2b6cb0 60%,#2c7a7b);color:#fff;padding:2rem;text-align:center}
+.header h1{font-size:1.8rem;font-weight:700;margin-bottom:.35rem}
+.header p{font-size:.92rem;opacity:.85}
+.container{max-width:880px;margin:0 auto;padding:1.5rem}
+.card{background:#fff;border-radius:16px;padding:1.5rem;margin-bottom:1.25rem;box-shadow:0 1px 4px rgba(0,0,0,.07),0 4px 16px rgba(0,0,0,.05)}
+.sec-title{font-size:.72rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#718096;margin-bottom:1rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:600px){.grid3,.grid2{grid-template-columns:1fr}}
+label{display:block;font-size:.8rem;font-weight:600;color:#4a5568;margin-bottom:.35rem}
+input{width:100%;padding:.65rem .9rem;border:1.5px solid #e2e8f0;border-radius:10px;font-size:.95rem;color:#1a202c;background:#f7fafc;outline:none;transition:border .2s,box-shadow .2s}
+input:focus{border-color:#3182ce;box-shadow:0 0 0 3px rgba(49,130,206,.15);background:#fff}
+input::placeholder{color:#a0aec0}
+.tabs{display:flex;gap:.4rem;margin-bottom:1.25rem;background:#f7fafc;border-radius:12px;padding:.3rem}
+.tab{flex:1;padding:.5rem .4rem;border:none;border-radius:9px;background:transparent;cursor:pointer;font-size:.8rem;font-weight:600;color:#718096;transition:all .2s}
+.tab.active{background:#fff;color:#2b6cb0;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.btn{display:flex;align-items:center;justify-content:center;gap:.6rem;background:#2b6cb0;color:#fff;border:none;padding:.8rem 2rem;border-radius:10px;font-size:.95rem;font-weight:600;cursor:pointer;width:100%;transition:all .2s;margin-top:.25rem}
+.btn:hover:not(:disabled){background:#2c5282;transform:translateY(-1px);box-shadow:0 4px 14px rgba(43,108,176,.35)}
+.btn:disabled{background:#a0aec0;cursor:not-allowed}
+.stat{background:#f7fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:1rem 1.25rem}
+.stat-lbl{font-size:.73rem;font-weight:700;color:#718096;margin-bottom:.3rem}
+.stat-val{font-size:1.35rem;font-weight:700;color:#1a202c}
+.badge{display:inline-flex;align-items:center;gap:.35rem;border-radius:20px;padding:.22rem .8rem;font-size:.75rem;font-weight:600;margin-bottom:.8rem}
+.badge-green{background:#f0fff4;color:#276749}
+.copy-btn{background:none;border:1px solid #e2e8f0;border-radius:6px;padding:.18rem .5rem;font-size:.73rem;color:#718096;cursor:pointer;margin-left:.5rem;transition:all .15s}
+.copy-btn:hover{background:#edf2f7;color:#2b6cb0}
+.map-link{display:inline-flex;align-items:center;gap:.35rem;color:#2b6cb0;font-size:.82rem;font-weight:600;text-decoration:none;padding:.3rem .8rem;border:1px solid #bee3f8;border-radius:8px;background:#ebf8ff;transition:all .15s;margin-top:.8rem}
+.map-link:hover{background:#bee3f8}
+.weather-hdr{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid #e2e8f0}
+.w-icon-big{font-size:3rem}
+.w-loc h3{font-size:1.05rem;font-weight:700}
+.w-loc p{font-size:.83rem;color:#718096;margin-top:.15rem}
+.w-temp{font-size:2.4rem;font-weight:700;color:#2b6cb0;line-height:1;text-align:right}
+.w-feels{font-size:.78rem;color:#718096;text-align:right;margin-top:.2rem}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.75rem}
+.wcard{background:#f7fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:.9rem;text-align:center}
+.wcard-icon{font-size:1.7rem;margin-bottom:.3rem;display:block}
+.wcard-val{font-size:1rem;font-weight:700;color:#1a202c}
+.wcard-lbl{font-size:.7rem;color:#718096;font-weight:600;margin-top:.1rem}
+.err{background:#fff5f5;border:1.5px solid #fed7d7;border-radius:12px;padding:1rem 1.25rem;color:#c53030;font-size:.88rem;display:flex;gap:.75rem;align-items:flex-start}
+.info-box{background:#ebf8ff;border:1px solid #bee3f8;border-radius:10px;padding:.75rem 1rem;font-size:.82rem;color:#2c5282;line-height:1.6}
+.info-box a{color:#2b6cb0;font-weight:600}
+.spinner{display:inline-block;width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hidden{display:none!important}
+.log-wrap{margin-top:.9rem}
+.log-title{font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#a0aec0;margin-bottom:.4rem;cursor:pointer;user-select:none}
+.log-title:hover{color:#718096}
+.log-body{background:#1a202c;border-radius:10px;padding:.85rem 1rem;font-size:.74rem;font-family:'Courier New',monospace;line-height:1.9;max-height:220px;overflow-y:auto}
+.log-ok{color:#68d391}
+.log-fail{color:#fc8181}
+.log-skip{color:#f6e05e}
+.log-info{color:#90cdf4}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🌏 Tamil Nadu Village — Geo &amp; Weather</h1>
+  <p>Coordinates &amp; live weather for any Tamil Nadu village</p>
+</div>
+
+<div class="container">
+
+  <!-- Config -->
+  <div class="card">
+    <div class="sec-title">⚙️ API Configuration</div>
+    <div class="grid3">
+      <div>
+        <label>GeoNames Username</label>
+        <input id="gn-user" placeholder="e.g. bharath_vaj" value="bharath_vaj"/>
+      </div>
+      <div>
+        <label>WeatherAPI Key (optional)</label>
+        <input id="wx-key" placeholder="Paste your WeatherAPI.com key"/>
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <div class="info-box" style="width:100%">
+          ✅ Logged in as <strong>bharath_vaj</strong><br/>
+          If results missing, check <a href="https://www.geonames.org/manageaccount" target="_blank">Free Web Services</a> is ON
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="card">
+    <div class="sec-title">🔍 Search Location</div>
+    <div class="tabs">
+      <button class="tab active" onclick="setMode('dvp')" id="tab-dvp">District + Village + Pincode</button>
+      <button class="tab" onclick="setMode('dv')" id="tab-dv">District + Village</button>
+      <button class="tab" onclick="setMode('dp')" id="tab-dp">District + Pincode</button>
+    </div>
+    <div class="grid3">
+      <div id="f-district">
+        <label>District</label>
+        <input id="district" placeholder="e.g. Tirunelveli"/>
+      </div>
+      <div id="f-village">
+        <label>Village Name</label>
+        <input id="village" placeholder="e.g. Kadambankulam"/>
+      </div>
+      <div id="f-pincode">
+        <label>Pincode</label>
+        <input id="pincode" placeholder="e.g. 627109" maxlength="6"/>
+      </div>
+    </div>
+    <button class="btn" id="search-btn" onclick="doSearch()">
+      <span>📍</span> Get Coordinates &amp; Weather
+    </button>
+  </div>
+
+  <!-- Results -->
+  <div id="results" class="hidden">
+
+    <div class="card">
+      <div class="sec-title">📌 Coordinates</div>
+      <div id="src-badge" class="badge badge-green"></div>
+      <div class="grid2">
+        <div class="stat">
+          <div class="stat-lbl">🌐 LATITUDE</div>
+          <div class="stat-val" id="r-lat">—</div>
+          <button class="copy-btn" onclick="cp('r-lat')">Copy</button>
+        </div>
+        <div class="stat">
+          <div class="stat-lbl">🌐 LONGITUDE</div>
+          <div class="stat-val" id="r-lon">—</div>
+          <button class="copy-btn" onclick="cp('r-lon')">Copy</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
+        <a id="map-link" class="map-link" href="#" target="_blank">🗺️ Open in Google Maps</a>
+        <button class="copy-btn" style="margin-left:0" onclick="cpBoth()">📋 Copy Lat,Lon</button>
+      </div>
+      <div class="log-wrap">
+        <div class="log-title" onclick="toggleLog()">▶ Show search attempts log</div>
+        <div id="log-body" class="log-body hidden"></div>
+      </div>
+    </div>
+
+    <div class="card" id="wx-card">
+      <div class="sec-title">🌤️ Live Weather</div>
+      <div class="weather-hdr">
+        <span class="w-icon-big" id="w-icon">☀️</span>
+        <div class="w-loc" style="flex:1">
+          <h3 id="w-loc">—</h3>
+          <p id="w-cond">—</p>
+          <p id="w-time" style="font-size:.73rem;color:#a0aec0;margin-top:.1rem"></p>
+        </div>
+        <div>
+          <div class="w-temp" id="w-temp">—</div>
+          <div class="w-feels" id="w-feels">—</div>
+        </div>
+      </div>
+      <div class="wgrid">
+        <div class="wcard"><span class="wcard-icon">💧</span><div class="wcard-val" id="w-hum">—</div><div class="wcard-lbl">Humidity</div></div>
+        <div class="wcard"><span class="wcard-icon">💨</span><div class="wcard-val" id="w-wind">—</div><div class="wcard-lbl">Wind</div></div>
+        <div class="wcard"><span class="wcard-icon">👁️</span><div class="wcard-val" id="w-vis">—</div><div class="wcard-lbl">Visibility</div></div>
+        <div class="wcard"><span class="wcard-icon">☀️</span><div class="wcard-val" id="w-uv">—</div><div class="wcard-lbl">UV Index</div></div>
+        <div class="wcard"><span class="wcard-icon">🌧️</span><div class="wcard-val" id="w-rain">—</div><div class="wcard-lbl">Rainfall</div></div>
+        <div class="wcard"><span class="wcard-icon">☁️</span><div class="wcard-val" id="w-cloud">—</div><div class="wcard-lbl">Cloud</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="err-box" class="err hidden">
+    <span style="font-size:1.2rem;flex-shrink:0">⚠️</span>
+    <div id="err-msg"></div>
+  </div>
+
+  <!-- Fail log shown outside results too -->
+  <div id="fail-log-wrap" class="card hidden">
+    <div class="sec-title">🔎 Search Attempts Log</div>
+    <div id="fail-log-body" class="log-body"></div>
+    <p style="font-size:.8rem;color:#718096;margin-top:.75rem">
+      All strategies failed. Try a slightly different spelling or use Pincode-only mode.
+    </p>
+  </div>
+
+</div>
+
+<script>
+let gLat=null, gLon=null, mode='dvp';
+
+function setMode(m){
+  mode=m;
+  ['dvp','dv','dp'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('active',x===m));
+  document.getElementById('f-village').style.display=m==='dp'?'none':'';
+  document.getElementById('f-pincode').style.display=m==='dv'?'none':'';
+}
+
+function cp(id){ navigator.clipboard.writeText(document.getElementById(id).textContent); event.target.textContent='✓'; setTimeout(()=>event.target.textContent='Copy',1500); }
+function cpBoth(){ if(gLat&&gLon){ navigator.clipboard.writeText(gLat+','+gLon); event.target.textContent='✓ Copied'; setTimeout(()=>event.target.textContent='📋 Copy Lat,Lon',1500); } }
+function showErr(msg){ document.getElementById('err-msg').innerHTML=msg; document.getElementById('err-box').classList.remove('hidden'); }
+function hideErr(){ document.getElementById('err-box').classList.add('hidden'); }
+function toggleLog(){
+  const b=document.getElementById('log-body');
+  const t=document.querySelector('.log-title');
+  const hidden=b.classList.toggle('hidden');
+  t.textContent=(hidden?'▶':'▼')+' '+(hidden?'Show':'Hide')+' search attempts log';
+}
+
+/* ── name variants ── */
+function variants(name){
+  // generates alternate spellings to try
+  const v=new Set([name, name.toLowerCase()]);
+  // common Tamil transliteration swaps
+  const swaps=[['ku','gu'],['ka','ga'],['pu','bu'],['ta','da'],['pa','ba'],
+                ['nk','ng'],['vu','wu'],['th','t'],['kk','k'],['tt','t'],
+                ['ll','l'],['nn','n'],['lam','lum'],['am','um'],['am','m']];
+  const n=name.toLowerCase();
+  for(const [a,b] of swaps){
+    if(n.includes(a)) v.add(n.replaceAll(a,b));
+    if(n.includes(b)) v.add(n.replaceAll(b,a));
+  }
+  // prefix variants (first 6+ chars)
+  if(name.length>6) v.add(name.substring(0,Math.ceil(name.length*0.7)));
+  return [...v].slice(0,8);
+}
+
+/* ── GeoNames calls ── */
+const GN='https://secure.geonames.org';
+async function gnQ(params){
+  const user=document.getElementById('gn-user').value.trim();
+  const u=new URLSearchParams({...params,username:user,maxRows:5,country:'IN'});
+  const r=await fetch(`${GN}/searchJSON?${u}`);
+  const d=await r.json();
+  if(d.status) throw new Error(d.status.message);
+  return d.geonames||[];
+}
+async function gnPostal(pin){
+  const user=document.getElementById('gn-user').value.trim();
+  const u=new URLSearchParams({postalcode:pin,country:'IN',maxRows:3,username:user});
+  const r=await fetch(`${GN}/postalCodeSearchJSON?${u}`);
+  const d=await r.json();
+  if(d.status) throw new Error(d.status.message);
+  return (d.postalCodes||[]).map(x=>({lat:x.lat,lng:x.lng,name:x.placeName}));
+}
+
+function firstGood(hits){
+  for(const h of hits){
+    const lat=parseFloat(h.lat),lon=parseFloat(h.lng||h.lon||0);
+    if(!isNaN(lat)&&!isNaN(lon)&&(lat!==0||lon!==0)) return {lat,lon,name:h.name||h.toponymName||h.placeName||''};
+  }
+  return null;
+}
+
+/* ── Nominatim ── */
+async function nomQ(q){
+  const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=3&countrycodes=in`,
+    {headers:{'User-Agent':'TamilNaduVillageApp/1.0'}});
+  const d=await r.json();
+  return d.map(x=>({lat:x.lat,lng:x.lon,name:x.display_name}));
+}
+
+/* ── Main geocode engine ── */
+async function geocode(district,village,pincode){
+  const logs=[];
+  const log=(ok,label,detail='')=>logs.push({ok,label,detail});
+
+  const try_=(label,fn)=>fn().then(hits=>{
+    const p=firstGood(hits);
+    if(p){ log(true,label,`${parseFloat(p.lat).toFixed(5)}, ${parseFloat(p.lon).toFixed(5)} — ${p.name}`); return p; }
+    log(false,label,'no usable result'); return null;
+  }).catch(e=>{ log(false,label,e.message); return null; });
+
+  const vnames=variants(village);
+  let result=null;
+
+  if(mode==='dp'){
+    result=await try_('GeoNames postal: '+pincode, ()=>gnPostal(pincode));
+    if(!result) result=await try_('GeoNames q: '+pincode+' '+district+' TN', ()=>gnQ({q:`${pincode} ${district} Tamil Nadu`}));
+    if(!result) result=await try_('Nominatim: '+pincode+' '+district, ()=>nomQ(`${pincode}, ${district}, Tamil Nadu, India`));
+    return {result,logs};
+  }
+
+  /* ── Strategy A: exact name field match ── */
+  result=await try_(`GeoNames exact name="${village}" + TN`, ()=>gnQ({name:village,adminCode1:'TN',featureClass:'P'}));
+  if(result) return {result,logs};
+
+  /* ── Strategy B: name + district ── */
+  result=await try_(`GeoNames name="${village}" adminName2="${district}"`, ()=>gnQ({name:village,adminName2:district,adminCode1:'TN'}));
+  if(result) return {result,logs};
+
+  /* ── Strategy C: fuzzy=0.8 ── */
+  result=await try_(`GeoNames fuzzy name="${village}" TN`, ()=>gnQ({name:village,adminCode1:'TN',fuzzy:'0.8',featureClass:'P'}));
+  if(result) return {result,logs};
+
+  /* ── Strategy D: q search with district ── */
+  result=await try_(`GeoNames q="${village} ${district} Tamil Nadu"`, ()=>gnQ({q:`${village} ${district} Tamil Nadu India`}));
+  if(result) return {result,logs};
+
+  /* ── Strategy E: name_startsWith ── */
+  const prefix=village.substring(0,Math.min(village.length,8));
+  result=await try_(`GeoNames startsWith="${prefix}" TN`, ()=>gnQ({name_startsWith:prefix,adminCode1:'TN',featureClass:'P',orderby:'population'}));
+  if(result) return {result,logs};
+
+  /* ── Strategy F: spelling variants ── */
+  for(const v of vnames.slice(1,6)){
+    result=await try_(`GeoNames variant name="${v}"`, ()=>gnQ({name:v,adminCode1:'TN',featureClass:'P'}));
+    if(result) return {result,logs};
+  }
+
+  /* ── Strategy G: pincode ── */
+  if(pincode){
+    result=await try_(`GeoNames postal: ${pincode}`, ()=>gnPostal(pincode));
+    if(result) return {result,logs};
+  }
+
+  /* ── Strategy H: Nominatim variants ── */
+  const nomQueries=[
+    `${village}, ${district}, Tamil Nadu, India`,
+    `${village}, Tamil Nadu, India`,
+    ...(pincode?[`${village}, ${pincode}, India`]:[]),
+    ...vnames.slice(1,4).map(v=>`${v}, Tamil Nadu, India`),
+  ];
+  for(const q of nomQueries){
+    result=await try_(`Nominatim: "${q}"`, ()=>nomQ(q));
+    if(result) return {result,logs};
+  }
+
+  return {result:null,logs};
+}
+
+/* ── Weather ── */
+async function getWeather(lat,lon){
+  const key=document.getElementById('wx-key').value.trim();
+  if(!key) return null;
+  const r=await fetch(`https://api.weatherapi.com/v1/current.json?key=${key}&q=${lat},${lon}&aqi=no`);
+  if(!r.ok){ const e=await r.json(); throw new Error(e.error?.message||'WeatherAPI error'); }
+  return r.json();
+}
+function condEmoji(t){ t=t.toLowerCase();
+  if(t.includes('sunny')||t.includes('clear')) return '☀️';
+  if(t.includes('partly')) return '⛅';
+  if(t.includes('overcast')||t.includes('cloud')) return '☁️';
+  if(t.includes('thunder')||t.includes('storm')) return '⛈️';
+  if(t.includes('rain')||t.includes('drizzle')) return '🌧️';
+  if(t.includes('fog')||t.includes('mist')) return '🌫️';
+  return '🌤️';
+}
+
+function renderLog(logs, targetId){
+  const el=document.getElementById(targetId);
+  el.innerHTML=logs.map(l=>{
+    const cls=l.ok?'log-ok':'log-fail';
+    const icon=l.ok?'✅':'❌';
+    return `<div><span class="${cls}">${icon} ${l.label}</span>${l.detail?` <span class="log-info">→ ${l.detail}</span>`:''}</div>`;
+  }).join('');
+}
+
+/* ── Main ── */
+async function doSearch(){
+  hideErr();
+  document.getElementById('fail-log-wrap').classList.add('hidden');
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('wx-card').classList.add('hidden');
+
+  const district=document.getElementById('district').value.trim();
+  const village=document.getElementById('village').value.trim();
+  const pincode=document.getElementById('pincode').value.trim();
+
+  if(!district){ showErr('Please enter a District name.'); return; }
+  if(mode!=='dp'&&!village){ showErr('Please enter a Village name.'); return; }
+  if(mode!=='dv'&&!pincode){ showErr('Please enter a Pincode.'); return; }
+
+  const btn=document.getElementById('search-btn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Trying all strategies...';
+
+  try{
+    const {result,logs}=await geocode(district,village,pincode);
+
+    if(!result){
+      document.getElementById('fail-log-wrap').classList.remove('hidden');
+      renderLog(logs,'fail-log-body');
+      showErr(`<strong>${village||pincode}, ${district}</strong> not found after all strategies.<br/>
+        Tip: Check the spelling against <a href="https://www.geonames.org/search.html?q=${encodeURIComponent(village)}&country=IN" target="_blank" style="color:#c53030">GeoNames search</a> and use the exact name shown there.`);
+      return;
+    }
+
+    gLat=result.lat.toFixed(6); gLon=result.lon.toFixed(6);
+    document.getElementById('r-lat').textContent=gLat;
+    document.getElementById('r-lon').textContent=gLon;
+    document.getElementById('src-badge').textContent='✅ '+result.name;
+    document.getElementById('map-link').href=`https://www.google.com/maps?q=${gLat},${gLon}`;
+    document.getElementById('results').classList.remove('hidden');
+    renderLog(logs,'log-body');
+    document.getElementById('log-body').classList.add('hidden');
+
+    // Weather
+    if(document.getElementById('wx-key').value.trim()){
+      try{
+        const w=await getWeather(result.lat,result.lon);
+        const c=w.current,l=w.location;
+        document.getElementById('w-icon').textContent=condEmoji(c.condition.text);
+        document.getElementById('w-loc').textContent=`${l.name}, ${l.region}`;
+        document.getElementById('w-cond').textContent=c.condition.text;
+        document.getElementById('w-time').textContent='Local time: '+l.localtime;
+        document.getElementById('w-temp').textContent=c.temp_c+'°C';
+        document.getElementById('w-feels').textContent='Feels like '+c.feelslike_c+'°C';
+        document.getElementById('w-hum').textContent=c.humidity+'%';
+        document.getElementById('w-wind').textContent=c.wind_kph+' kph '+c.wind_dir;
+        document.getElementById('w-vis').textContent=c.vis_km+' km';
+        document.getElementById('w-uv').textContent=c.uv;
+        document.getElementById('w-rain').textContent=c.precip_mm+' mm';
+        document.getElementById('w-cloud').textContent=c.cloud+'%';
+        document.getElementById('wx-card').classList.remove('hidden');
+      }catch(we){
+        document.getElementById('w-loc').textContent='Weather error: '+we.message;
+        document.getElementById('wx-card').classList.remove('hidden');
+      }
+    }
+
+  }catch(e){
+    showErr('Unexpected error: '+e.message);
+  }finally{
+    btn.disabled=false; btn.innerHTML='<span>📍</span> Get Coordinates &amp; Weather';
+  }
+}
+
+document.addEventListener('keydown',e=>{ if(e.key==='Enter') doSearch(); });
+setMode('dvp');
+</script>
+</body>
+</html>
